@@ -56,9 +56,9 @@ N 系列进行固定历史回放；Hermes 需实现固定消息导入/摄入，�
 
 汇总同时显示正确数/计划题数（缺失与运行失败按未成功计，名为 end_to_end_success）、正确数/有效 judge 判定数（conditional_accuracy）、预测覆盖率和 judge 覆盖率。完整预测与有效 judge 覆盖后再报告完整基准成绩。错误分母和缺失原因必须可追溯。
 
-### agent 原生维护激活补充（当前暂缓）
+### agent 原生维护激活补充（Phase 1 留存设计）
 
-> **阶段说明**：当前评测聚焦于 `direct runner` 下的外部记忆维护方法参考 Baseline（统一采用 `N0–N14` 纯数字编号），Hermes 等 Agent 原生维护激活测试暂缓执行。
+> **Phase 1 范围**：已冻结的外部记忆维护基线使用 `direct runner` 与 `N0–N14`。本节保存早期的宿主验证设计。Phase 1 结果与分母见 [roadmap.md](roadmap.md)。
 
 固定历史回放保留数据不变，但不保证触发 agent 的自然记忆写入。后续启动 Agent 对照时，按[agent-integration.md](agent-integration.md)记录 ingestion_activation 并验收原生事件。30 题 × 5 策略仅指最初 direct 实现检查；原生机制交互单独按 cell manifest 规划题数，不与该 150 run 混算。
 
@@ -101,7 +101,7 @@ N 系列进行固定历史回放；Hermes 需实现固定消息导入/摄入，�
 | N8、N11、N12 | 答案会话的原始轮次 | 与 N7 相同，但摄入阶段若候选轮次因归档超出 `--n8-archive-tokens`（默认 16K）分别按 `N8`（先进先出）、`N11`（精确去重后先进先出）或 `N12`（会话均衡淘汰）被淘汰（记录在 `archive_evicted_turn_ids`），则从可召回集合中扣除；最终统计「近期窗口 ∪ 有界归档 BM25 已召回轮次」。 |
 | N9、N10、N13、N14 | 答案会话的原始轮次（结合 `[T<id>]` 事实条目来源追踪） | 仍在近期窗口的候选轮次或维护/检索输出 `M` 中保留对应 `[T<id>]` 条目的候选轮次计为保留（`N13` 合并统计结构化事实与有界归档 BM25 召回轮次），并辅以 `fact_memory_stats` 统计槽位占用与覆盖命中率。 |
 | N4 | 答案会话的原始轮次 | 有 `audit_N4.jsonl` 时才展示。原文仍在近期窗口直接计入；被淘汰轮次由 LLM 判断最终摘要能否支持核心事实，合理改写可计入。 |
-| N0、N6 | — | 当前报告未实现对应证据审计；空白不表示零（N6 因辅助 API 成本过高暂缓运行）。 |
+| N0、N6 | — | 这一最终报告栏未实现对应证据审计，空白表示未评。N6 已纳入 Phase 1 终态结算与快照回放，预算终止单列。 |
 
 确定性审计依据 `events.jsonl` 推断保留状态，不逐条解析最终请求。事件级分母只用 `turn_id` **小于**事件轮次的历史证据；不能据此定位当前 exchange 刚摄入时的语义失效。确定性审计（[report_view.py](../src/report_view.py)）当前处理 `sliding_window_eviction`、`extractive_compaction`、`bm25_index_eviction`、`bm25_bounded_eviction`、`bm25_dedup_eviction`、`bm25_session_balanced_eviction`、`bm25_retrieval`、`fact_append_compaction`、`fact_update_compaction`、`fact_hybrid_compaction`、`fact_enhanced_compaction`，没有纳入 `target_unreachable_eviction` / `zero_memory_budget_eviction`。遇到这些分支，应以原始事件及 `requests/final_answer.json` 为准核对可见证据。执行中断或没有候选证据时，最终比例及“全齐”为空；仍可能有已经记录的部分事件计数。
 
