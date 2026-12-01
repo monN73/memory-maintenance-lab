@@ -2,14 +2,17 @@
 
 目标：围绕 **“不同的外部记忆维护方法会造成什么影响”** 建立可复现、可归因的参考 Baseline 体系，在严格控制上下文预算与历史回放的条件下，系统观察信息在**写入、更新、撤回、压缩、淘汰与按需读取**中如何保留或失效。
 
-**状态：direct runner 已实现 N0–N14。P3 验证策略写入、快照重放和事件溯源。P4 在冻结的 LongMemEval s-ku-10 采集 140 条计划轨迹（跳过 N6），交付成绩与成本表及逐证据维护轨迹。**
+**Phase 1 已收官。** Direct runner 的 `N0–N14` 全 15 策略（含 N6）已覆盖 `s-dev-30` 450 格、`s-ku-10-v1` 150 格、`oracle-5` 75 格。冻结结果包括终态与成本表、证据轨迹、Plan A/B 快照回放。详见 [roadmap.md](docs/roadmap.md)。
+
+**Phase 2 为拟开展的冲突探针。** 聚焦 Hermes 原生上下文与外部记忆的双向冲突，先检查最终请求可观测性，再分开测量自然发生率和冻结快照上的配对效应。
 
 ## docs
 
 1. [research-protocol.md](docs/research-protocol.md) 记录外部记忆维护的策略、预算和对照。
-2. [evaluation.md](docs/evaluation.md)：数据集体系（全面采用 LongMemEval 公开基准：`oracle-5`、`s-dev-30`、`s-ku-10`，后续仅扩展其他公开基准，不再新建自建集）、逐事实三类状态迁移口径（漏写 / 遗忘 / 正确删除旧值）、确定性/语义维护审计指标与结果展示。
-3. [agent-integration.md](docs/agent-integration.md)：策略可组合维度拆解，以及**暂缓执行**的 Agent 原生记忆/外部编排交互设计储备。
-4. [roadmap.md](docs/roadmap.md) 记录小样本验收、统一跑批和后续扩展。
+2. [evaluation.md](docs/evaluation.md) 记录 Phase 1 审计与 Phase 2 的观测字段、分母和判分。
+3. [agent-integration.md](docs/agent-integration.md) 记录 Hermes 状态载体、请求可见性和接入验收。
+4. [roadmap.md](docs/roadmap.md) 记录两阶段状态、收官结果和探针顺序。
+5. [related-work.md](docs/related-work.md) 保存相关工作调研快照。
 
 文档引用统一使用完整英文文件名，正文继续使用中文说明。每份文档按主题分节，后续内容优先加入已有主题。
 
@@ -23,7 +26,7 @@
 
 各方法的窗口、触发阈值和预算分配见 [research-protocol.md](docs/research-protocol.md)。`N1/N5` 使用单独指定的模型总上下文容量（`131072`），`N2–N4/N6/N7–N14` 默认采用 `8K` 受控回答输入预算（其中 `M ≤ 2048`、近期窗口维护时 `≤ 4096`）；不同预算或归档容量下的结果需分别解释。
 
-研究聚焦不同方法怎样改变外部记忆。P3 使用 LongMemEval 的 01493427 和 45dc21b6 两题作开发验收，P4 在同一冻结清单上报告任务结果和逐证据轨迹。Hermes 接入属于后续宿主验证。
+Phase 1 的 P3 使用 LongMemEval 的 01493427 和 45dc21b6 两题作开发验收，P4 报告任务结果和逐证据轨迹。Phase 2 计划使用 Hermes 原生运行与同一请求快照上的反事实对照，单独报告。
 
 静态校验：在本目录执行 `.venv/bin/python scripts/validate_design.py`。它只检查 JSON、文件引用、注册与实验数量一致性，不验证模型行为、原生支持、完整 schema 或科学有效性。
 
